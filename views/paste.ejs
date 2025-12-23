@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>View Paste - NanoBin</title>
+</head>
+
+<body>
+    <h2>View Paste</h2>
+
+    <p><strong>Paste ID: </strong>
+        <%= pasteId %>
+    </p>
+
+    <input id="password" type="password" placeholder="Passphrase"><br><br>
+    <button onclick="viewPaste()">Read</button>
+
+    <pre id="output"></pre>
+    <div id="pasteBtn"></div>
+
+    <script>
+        const enc = new TextEncoder();
+        const dec = new TextDecoder();
+
+        /* Key Derivation */
+        async function deriveKey(password, salt) {
+            const baseKey = await crypto.subtle.importKey(
+                'raw',
+                enc.encode(password),
+                'PBKDF2',
+                false,
+                ['deriveKey']
+            );
+
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+                baseKey,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        /* Decryption */
+        async function decryptText(payload, password) {
+            const key = await deriveKey(password, new Uint8Array(payload.salt));
+            const bytes = Uint8Array.from(atob(payload.ciphertext), c => c.charCodeAt(0));
+
+            const plain = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: new Uint8Array(payload.iv) },
+                key,
+                bytes
+            );
+
+            return dec.decode(plain);
+        }
+
+        /* Copy text to clipboard */
+        async function copyTextToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                alert('Text copied to clipboard');
+                return false;
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                // Fallback for non-secure contexts or older browsers can be added here
+            }
+        }
+
+        /* View Paste */
+        async function viewPaste() {
+            const pasteId = '<%= pasteId %>';
+            const password = document.getElementById('password').value;
+            const pasteBtn = document.getElementById('pasteBtn');
+
+            const res = await fetch(`/paste/${pasteId}`);
+            if (!res.ok) {
+                output.textContent = 'The paste is invalid or does not exist.';
+                pasteBtn.innerHTML = '';
+                return;
+            }
+
+            const payload = await res.json();
+            try {
+                const text = await decryptText(payload, password);
+
+                if (payload.isSecret === 'off')
+                    output.textContent = text;
+                else
+                    output.textContent = '****';
+
+                pasteBtn.innerHTML = '';
+                const btn = document.createElement('button');
+                const btnText = document.createTextNode('Copy to clipboard');
+                btn.appendChild(btnText);
+                btn.onclick = () => {
+                    copyTextToClipboard(text); return false;
+                };
+
+                pasteBtn.appendChild(btn);
+            } catch {
+                output.textContent = 'Error decryption';
+            }
+        }
+    </script>
+</body>
+
+</html>
