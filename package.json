@@ -3,6 +3,7 @@
 	"version": "1.0.0",
 	"description": "",
 	"type": "module",
+	"main": "server.js",
 	"keywords": [],
 	"author": "rzglitch",
 	"private": true,
