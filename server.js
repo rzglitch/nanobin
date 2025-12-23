@@ -65,7 +65,7 @@ app.get('/view', async (req, res) => {
   }
 
   const [rows] = await db.execute(
-    `SELECT * FROM pastes WHERE id = ?`,
+    `SELECT * FROM pastes WHERE id = BINARY(?)`,
     [pasteId]
   );
 
@@ -81,7 +81,7 @@ app.get('/view', async (req, res) => {
 app.get('/paste/:id', async (req, res) => {
   const pasteId = req.params.id;
   const [rows] = await db.execute(
-    `SELECT * FROM pastes WHERE id = ?`,
+    `SELECT * FROM pastes WHERE id = BINARY(?)`,
     [pasteId]
   );
 
@@ -92,19 +92,19 @@ app.get('/paste/:id', async (req, res) => {
   const paste = rows[0];
 
   if (paste.remaining_views <= 0) {
-    await db.execute(`DELETE FROM pastes WHERE id = ?`, [paste.id]);
+    await db.execute(`DELETE FROM pastes WHERE id = BINARY(?)`, [paste.id]);
     return res.status(410).json({ error: 'Expired' });
   }
 
   // Decrease views
   await db.execute(
-    `UPDATE pastes SET remaining_views = remaining_views - 1 WHERE id = ?`,
+    `UPDATE pastes SET remaining_views = remaining_views - 1 WHERE id = BINARY(?)`,
     [paste.id]
   );
 
   // If remaining_views is 0 than delete paste
   if (paste.remaining_views - 1 <= 0) {
-    await db.execute(`DELETE FROM pastes WHERE id = ?`, [paste.id]);
+    await db.execute(`DELETE FROM pastes WHERE id = BINARY(?)`, [paste.id]);
   }
 
   res.json({
