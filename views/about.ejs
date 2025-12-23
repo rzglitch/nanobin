@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>About NanoBin</title>
+</head>
+
+<body>
+    <h2>About NanoBin</h2>
+    <ol>
+        <li>
+            <p>How does this work?</p>
+            <p>NanoBin encrypts the text on the client side and then sends the encrypted value to the server.</p>
+        </li>
+        <li>
+            <p>Encryption Process</p>
+            <ol>
+                <li>Generate a random salt and iv using the Crypto API.</li>
+                <li>Derive a key from the salt and password, then encrypt the text using the iv and key.</li>
+                <li>Send the salt, iv, and encrypted text to the server for paste upload.</li>
+            </ol>
+        </li>
+        <li>
+            <p>Decryption Process</p>
+            <ol>
+                <li>Receive the salt, iv, and encrypted text from the server.</li>
+                <li>Derive the key using the salt and the entered password.</li>
+                <li>Decrypt the encrypted text using the iv and key.</li>
+                <li>Display the decrypted text in the browser.</li>
+            </ol>
+        </li>
+    </ol>
+</body>
+
+</html>

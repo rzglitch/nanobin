@@ -35,6 +35,11 @@ app.get('/', async (req, res) => {
   res.render('index', { });
 });
 
+/* About NanoBin */
+app.get('/about', async (req, res) => {
+  res.render('about', { });
+});
+
 /* Create Paste */
 app.post('/paste', async (req, res) => {
   const id = generateId();
