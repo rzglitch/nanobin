@@ -30,6 +30,11 @@ function generateId() {
   return `${ymd}_${rand}`;
 }
 
+/* Index */
+app.get('/', async (req, res) => {
+  res.render('index', { });
+});
+
 /* Create Paste */
 app.post('/paste', async (req, res) => {
   const id = generateId();
