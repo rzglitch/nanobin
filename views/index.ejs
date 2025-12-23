@@ -59,6 +59,16 @@
 
         /* Create Paste */
         async function createPaste() {
+            if (!text.value) {
+                alert('Please enter text.');
+                return;
+            }
+
+            if (!password.value) {
+                alert('Please enter your passphrase.');
+                return;
+            }
+
             const payload = await encryptText(
                 text.value,
                 password.value
