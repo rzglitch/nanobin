@@ -16,5 +16,5 @@ export const db = mysql.createPool({
   database: process.env.MYSQL_DB,
   waitForConnections: true,
   connectionLimit: 10,
-  ssl: {rejectUnauthorized: false, ca: fs.readFileSync(__dirname + '/cacert.crt')}
+  ssl: {ca: fs.readFileSync(__dirname + '/cacert.crt')}
 });
