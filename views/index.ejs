@@ -123,7 +123,7 @@
             });
 
             const data = await res.json();
-            output.innerHTML = `Success!\nURL: <a href="/view/?pasteId=${data.id}" target="_blank">/view/?pasteId=${data.id}</a>`;
+            output.innerHTML = `Success!\nURL: <a href="/view/${data.id}" target="_blank">/view/${data.id}</a>`;
         }
     </script>
 </body>

@@ -79,8 +79,12 @@ app.post('/paste', async (req, res) => {
 });
 
 /* View Paste */
-app.get('/view', async (req, res) => {
-  const { pasteId } = req.query;
+app.get([
+  '/view',
+  '/view/:pasteId',
+  '/v/:pasteId',
+], async (req, res) => {
+  const pasteId = req.params.pasteId || req.query.pasteId;
 
   if (!pasteId) {
     return res.status(400).send('Paste ID is required.');
