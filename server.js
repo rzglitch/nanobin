@@ -1,11 +1,14 @@
 import express from 'express';
 import bodyParser from 'body-parser';
-import { db } from './db.js';
 import path from 'path';
+import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
+import { AdminAPI, DatabaseClient } from './db_client.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+dotenv.config();
 
 const app = express();
 app.use(bodyParser.json());
@@ -13,6 +16,20 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.static('public'));
+
+const db = new DatabaseClient(process.env.DB_TOKEN);
+console.log(await (db.schema([`
+  CREATE TABLE IF NOT EXISTS pastes (
+    id TEXT NOT NULL PRIMARY KEY,
+    ciphertext TEXT NOT NULL,
+    iv TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    remaining_views INTEGER NOT NULL,
+    is_secret TEXT NOT NULL DEFAULT 'off'
+        CHECK (is_secret IN ('on', 'off')),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`])));
 
 /* Generate ID */
 function generateId() {
@@ -45,7 +62,7 @@ app.post('/paste', async (req, res) => {
   const id = generateId();
   const { payload, views, isSecret } = req.body;
 
-  await db.execute(
+  await db.query(
     `INSERT INTO pastes (id, ciphertext, iv, salt, remaining_views, is_secret)
      VALUES (?, ?, ?, ?, ?, ?)`,
     [
@@ -54,7 +71,7 @@ app.post('/paste', async (req, res) => {
       JSON.stringify(payload.iv),
       JSON.stringify(payload.salt),
       views || 1,
-      isSecret || 'off'
+      isSecret ? 'on' : 'off'
     ]
   );
 
@@ -69,10 +86,12 @@ app.get('/view', async (req, res) => {
     return res.status(400).send('Paste ID is required.');
   }
 
-  const [rows] = await db.execute(
-    `SELECT * FROM pastes WHERE id = BINARY(?)`,
+  const q = await db.query(
+    `SELECT * FROM pastes WHERE id = ?`,
     [pasteId]
   );
+
+  const rows = q.rows;
 
   if (rows.length === 0) {
     return res.status(404).send('Paste not found.');
@@ -85,10 +104,12 @@ app.get('/view', async (req, res) => {
 /* Get Paste */
 app.get('/paste/:id', async (req, res) => {
   const pasteId = req.params.id;
-  const [rows] = await db.execute(
-    `SELECT * FROM pastes WHERE id = BINARY(?)`,
+  const q = await db.query(
+    `SELECT * FROM pastes WHERE id = ?`,
     [pasteId]
   );
+
+  const rows = q.rows;
 
   if (rows.length === 0) {
     return res.status(404).json({ error: 'Not found' });
@@ -97,19 +118,19 @@ app.get('/paste/:id', async (req, res) => {
   const paste = rows[0];
 
   if (paste.remaining_views <= 0) {
-    await db.execute(`DELETE FROM pastes WHERE id = BINARY(?)`, [paste.id]);
+    await db.query(`DELETE FROM pastes WHERE id = ?`, [paste.id]);
     return res.status(410).json({ error: 'Expired' });
   }
 
   // Decrease views
-  await db.execute(
-    `UPDATE pastes SET remaining_views = remaining_views - 1 WHERE id = BINARY(?)`,
+  await db.query(
+    `UPDATE pastes SET remaining_views = remaining_views - 1 WHERE id = ?`,
     [paste.id]
   );
 
   // If remaining_views is 0 than delete paste
   if (paste.remaining_views - 1 <= 0) {
-    await db.execute(`DELETE FROM pastes WHERE id = BINARY(?)`, [paste.id]);
+    await db.query(`DELETE FROM pastes WHERE id = ?`, [paste.id]);
   }
 
   res.json({
@@ -120,6 +141,8 @@ app.get('/paste/:id', async (req, res) => {
   });
 });
 
-app.listen(3000, () =>
-  console.log('Server running at http://localhost:3000')
+const port = process.env.PORT || 3000;
+
+app.listen(port, () =>
+  console.log(`Server running at http://localhost:${port}`)
 );
