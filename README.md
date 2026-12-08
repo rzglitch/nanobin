@@ -43,7 +43,7 @@ Configure the application using environment variables before starting the server
 
 ## Configuration
 
-Use environment variables or a local configuration file to set the server address, API key, and retention policy.
+Use environment variables to set the server address, API key, and token.
 
 | Setting | Description |
 | --- | --- |
