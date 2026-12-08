@@ -12,6 +12,8 @@
 
     <textarea id="text" rows="6" cols="50" placeholder="Enter text" style="max-width:400px;width:100%"></textarea><br><br>
     <input id="password" type="password" placeholder="Passphrase"><br><br>
+    <div id="generatedPassword" style="display: none; font-family: monospace;"></div>
+    <button type="button" onclick="generateRandomPassword()">Generate random password</button><br><br>
     <label>Valid count: <input id="views" type="number" value="1" min="1"></label><br><br>
     <label>Secret: <input id="isSecret" type="checkbox"></label><br><br>
     <button onclick="createPaste()">Create</button>
@@ -20,6 +22,40 @@
     <a href="/about">About</a>
     <script>
         const enc = new TextEncoder();
+
+        document.getElementById('password').addEventListener('input', () => {
+            const generatedPassword = document.getElementById('generatedPassword');
+            generatedPassword.style.display = 'none';
+            generatedPassword.textContent = '';
+        });
+
+        function generateRandomPassword() {
+            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+            const digits = '0123456789';
+
+            function randomString(source, length) {
+                const limit = Math.floor(256 / source.length) * source.length;
+                let result = '';
+
+                while (result.length < length) {
+                    const bytes = crypto.getRandomValues(new Uint8Array(32));
+                    for (const byte of bytes) {
+                        if (byte < limit) {
+                            result += source[byte % source.length];
+                            if (result.length === length) break;
+                        }
+                    }
+                }
+
+                return result;
+            }
+
+            const password = `${randomString(alphabet, 4)}-${randomString(alphabet, 4)}-${randomString(digits, 4)}`;
+
+            document.getElementById('password').value = password;
+            document.getElementById('generatedPassword').innerHTML = `<p>Generated Password: ${password}</p>`;
+            document.getElementById('generatedPassword').style.display = 'block';
+        }
 
         /* Key Derivation */
         async function deriveKey(password, salt) {
@@ -87,7 +123,7 @@
             });
 
             const data = await res.json();
-            output.innerHTML = `Success!\nURL: <a href="/view/?pasteId=${data.id}" target="_blank">/view/?pasteId=${data.id}</a>`;
+            output.innerHTML = `Success!\nURL: <a href="/view/${data.id}" target="_blank">/view/${data.id}</a>`;
         }
     </script>
 </body>
