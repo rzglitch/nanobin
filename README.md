@@ -1,14 +1,17 @@
 # NanoBin
 
-NanoBin is a lightweight, privacy-friendly pastebin for storing and sharing short text snippets.
+NanoBin is a lightweight, privacy-friendly pastebin for storing and sharing short text snippets privately.
 
 ## Features
 
-- Create and share text snippets
-- Automatic or custom paste identifiers
-- Configurable expiration times
+- Create text snippets
+- Client side encryption
 - Clean, minimal interface
 - No account required
+
+## TO-DO
+- Set manual paste identifiers
+- Configurable expiration times
 
 ## Getting Started
 
@@ -35,12 +38,12 @@ Configure the application using environment variables before starting the server
 
 1. Open NanoBin in your browser.
 2. Enter or paste text into the editor.
-3. Optionally configure a custom identifier or expiration time.
-4. Create the paste and share its URL.
+3. Enter password.
+4. Create the paste.
 
 ## Configuration
 
-Use environment variables or a local configuration file to set the server address, storage backend, and retention policy.
+Use environment variables or a local configuration file to set the server address, API key, and retention policy.
 
 | Setting | Description |
 | --- | --- |
